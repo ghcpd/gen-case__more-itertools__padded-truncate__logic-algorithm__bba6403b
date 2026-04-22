@@ -1798,7 +1798,7 @@ def padded(iterable, fillvalue=None, n=None, next_multiple=False, truncate=False
         def slice_generator():
             for first in iterator:
                 yield (first,)
-                yield islice(iterator_with_repeat, n)
+                yield islice(iterator_with_repeat, n - 1)
 
         # While elements exist produce slices of size n
         return chain.from_iterable(slice_generator())

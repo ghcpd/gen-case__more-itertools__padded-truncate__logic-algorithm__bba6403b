@@ -1,0 +1,585 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `028ba061-98b9-435a-970e-e502fc23fa6f`  
+> - **Started:** 4/22/2026, 5:22:41 AM  
+> - **Duration:** 1m 28s  
+> - **Exported:** 4/22/2026, 5:24:09 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_c03ea110.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and the key repo files first so I can make the right change in one pass.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_c03ea110.txt.**
+
+/tmp/prompt_c03ea110.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo  (read & edit files here)
+8. - Docker container: bugbash-0cd10d3e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. Data normalization pipeline broken after upgrading more-itertools
+12. 
+13. I recently upgraded more-itertools and my data processing pipeline started producing incorrect results. I normalize variable-length sequences into fixed-size batches for downstream processing, and since the upgrade, the batch sizes are wrong.
+14. 
+15. Specifically, sequences that should fill evenly into my chosen batch size are now producing extra trailing fill values, which throws off all my downstream array operations. The total element count is higher than expected.
+16. 
+17. I've been debugging this for a couple hours and I'm fairly sure it's a more-itertools issue because reverting to the previous version fixes everything. My code hasn't changed at all.
+18. 
+19. I'm wondering if maybe something changed in how the library handles iterator chaining or lazy evaluation? I use several utilities from the library together in a pipeline and it feels like something about how elements get consumed from iterators shifted by a small amount.
+20. 
+21. Environment: Python 3.11.5, Ubuntu 22.04, installed via pip.
+22. 
+23. Any ideas? Happy to provide more details about my setup if it helps narrow things down.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-0cd10d3e bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-0cd10d3e bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-0cd10d3e bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/case_metadata.json
+
+```
+File too large to read at once (49.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+The brief points to a padding regression, so I’m narrowing straight to the implementation around `padded` and related docs before patching.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def padded|class Padded|next_multiple|pad.*multiple|fillvalue",
+  "path": "/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>32 lines</summary>
+
+```
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:350:def grouper(iterable, n, incomplete='fill', fillvalue=None):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:356:    The keyword arguments *incomplete* and *fillvalue* control what happens for
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:360:    *fillvalue*.
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:362:    >>> list(grouper('ABCDEFG', 3, incomplete='fill', fillvalue='x'))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:367:    >>> list(grouper('ABCDEFG', 3, incomplete='ignore', fillvalue='x'))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/recipes.py:382:            return zip_longest(*iterators, fillvalue=fillvalue)
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1016:def windowed(seq, n, fillvalue=None, step=1):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1023:    When the window is larger than the iterable, *fillvalue* is used in place
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1031:        >>> list(windowed([1, 2, 3, 4, 5, 6], 3, fillvalue='!', step=2))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1057:        yield tuple(window) + ((fillvalue,) * (n - len(window)))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1063:    padding = (fillvalue,) * (n - 1 if step >= n else step - 1)
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1297:    for xs in zip_longest(*iterables, fillvalue=_marker):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1754:def padded(iterable, fillvalue=None, n=None, next_multiple=False, truncate=False):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1755:    """Yield the elements from *iterable*, followed by *fillvalue*, such that
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1761:    If *next_multiple* is ``True``, *fillvalue* will be emitted until the
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1764:        >>> list(padded([1, 2, 3, 4], n=3, next_multiple=True))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1767:    If *n* is ``None``, *fillvalue* will be emitted indefinitely.
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1778:    *truncate* may not be used with *next_multiple*.
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1782:    iterator_with_repeat = chain(iterator, repeat(fillvalue))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1791:        if next_multiple:
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1793:                'truncate and next_multiple are mutually exclusive'
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1796:    elif next_multiple:
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1875:def stagger(iterable, offsets=(-1, 0, 1), longest=False, fillvalue=None):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1893:    sequence. Specify *fillvalue* to use some other value.
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1899:        *children, offsets=offsets, longest=longest, fillvalue=fillvalue
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1903:def zip_offset(*iterables, offsets, longest=False, fillvalue=None):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1921:    sequence. Specify *fillvalue* to use some other value.
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1930:            staggered.append(chain(repeat(fillvalue, -n), it))
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:1937:        return zip_longest(*staggered, fillvalue=fillvalue)
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:2548:    it = windowed(iterable, window_size, fillvalue=_marker)
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:4856:        for x, y in zip_longest(it, it, fillvalue=lo):
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py:4867:        for x, y in zip_longest(it, it, fillvalue=lo):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_c03ea110.txt.**
+
+/tmp/prompt_c03ea110.txt (lines 1-220)
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo  (read & edit files here)
+8. - Docker container: bugbash-0cd10d3e  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. Data normalization pipeline broken after upgrading more-itertools
+12. 
+13. I recently upgraded more-itertools and my data processing pipeline started producing incorrect results. I normalize variable-length sequences into fixed-size batches for downstream processing, and since the upgrade, the batch sizes are wrong.
+14. 
+15. Specifically, sequences that should fill evenly into my chosen batch size are now producing extra trailing fill values, which throws off all my downstream array operations. The total element count is higher than expected.
+16. 
+17. I've been debugging this for a couple hours and I'm fairly sure it's a more-itertools issue because reverting to the previous version fixes everything. My code hasn't changed at all.
+18. 
+19. I'm wondering if maybe something changed in how the library handles iterator chaining or lazy evaluation? I use several utilities from the library together in a pipeline and it feels like something about how elements get consumed from iterators shifted by a small amount.
+20. 
+21. Environment: Python 3.11.5, Ubuntu 22.04, installed via pip.
+22. 
+23. Any ideas? Happy to provide more details about my setup if it helps narrow things down.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-0cd10d3e bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-0cd10d3e bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-0cd10d3e bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I found the likely regression surface in `padded`; next I’m confirming the exact branch logic and reproducing the failure against the targeted test.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py (lines 1740-1815)
+
+<details>
+<summary>76 lines</summary>
+
+```
+1740.     all columns.
+1741.     """
+1742.     # convert the iterable argument into an iterator so its contents can
+1743.     # be consumed by islice in case it is a generator
+1744.     it = iter(iterable)
+1745. 
+1746.     for size in sizes:
+1747.         if size is None:
+1748.             yield list(it)
+1749.             return
+1750.         else:
+1751.             yield list(islice(it, size))
+1752. 
+1753. 
+1754. def padded(iterable, fillvalue=None, n=None, next_multiple=False, truncate=False):
+1755.     """Yield the elements from *iterable*, followed by *fillvalue*, such that
+1756.     at least *n* items are emitted.
+1757. 
+1758.         >>> list(padded([1, 2, 3], '?', 5))
+1759.         [1, 2, 3, '?', '?']
+1760. 
+1761.     If *next_multiple* is ``True``, *fillvalue* will be emitted until the
+1762.     number of items emitted is a multiple of *n*:
+1763. 
+1764.         >>> list(padded([1, 2, 3, 4], n=3, next_multiple=True))
+1765.         [1, 2, 3, 4, None, None]
+1766. 
+1767.     If *n* is ``None``, *fillvalue* will be emitted indefinitely.
+1768. 
+1769.     If *truncate* is ``True``, only *n* items will be emitted at most:
+1770. 
+1771.         >>> list(padded([1, 2, 3], '?', 5, truncate=True))
+1772.         [1, 2, 3, '?', '?']
+1773.         >>> list(padded([1, 2, 3, 4, 5, 6, 7, 8], '?', 5, truncate=True))
+1774.         [1, 2, 3, 4, 5]
+1775.         >>> list(padded([1, 2], '?', 5, truncate=True))
+1776.         [1, 2, '?', '?', '?']
+1777. 
+1778.     *truncate* may not be used with *next_multiple*.
+1779. 
+1780.     """
+1781.     iterator = iter(iterable)
+1782.     iterator_with_repeat = chain(iterator, repeat(fillvalue))
+1783. 
+1784.     if n is None:
+1785.         if truncate:
+1786.             raise ValueError('truncate requires n to be specified')
+1787.         return iterator_with_repeat
+1788.     elif n < 1:
+1789.         raise ValueError('n must be at least 1')
+1790.     elif truncate:
+1791.         if next_multiple:
+1792.             raise ValueError(
+1793.                 'truncate and next_multiple are mutually exclusive'
+1794.             )
+1795.         return islice(iterator_with_repeat, n)
+1796.     elif next_multiple:
+1797. 
+1798.         def slice_generator():
+1799.             for first in iterator:
+1800.                 yield (first,)
+1801.                 yield islice(iterator_with_repeat, n)
+1802. 
+1803.         # While elements exist produce slices of size n
+1804.         return chain.from_iterable(slice_generator())
+1805.     else:
+1806.         # Ensure the first batch is at least size n then iterate
+1807.         return chain(islice(iterator_with_repeat, n), iterator)
+1808. 
+1809. 
+1810. def repeat_each(iterable, n=2):
+1811.     """Repeat each element in *iterable* *n* times.
+1812. 
+1813.     >>> list(repeat_each('ABC', 3))
+1814.     ['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C']
+1815.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Run targeted padded test in container**
+
+$ docker exec bugbash-0cd10d3e bash -lc 'cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs'
+
+<details>
+<summary>32 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_more.py::PaddedTest::test_next_multiple FAILED
+
+=================================== FAILURES ===================================
+________________________ PaddedTest.test_next_multiple _________________________
+
+self = <tests.test_more.PaddedTest testMethod=test_next_multiple>
+
+    def test_next_multiple(self):
+        seq = [1, 2, 3, 4, 5, 6]
+    
+        # No need for padding: len(seq) % n == 0
+>       self.assertEqual(
+            list(mi.padded(seq, n=3, next_multiple=True)), [1, 2, 3, 4, 5, 6]
+        )
+E       AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, None, None] != [1, 2, 3, 4, 5, 6]
+E       
+E       First list contains 2 additional elements.
+E       First extra element 6:
+E       None
+E       
+E       - [1, 2, 3, 4, 5, 6, None, None]
+E       ?                  ------------
+E       
+E       + [1, 2, 3, 4, 5, 6]
+
+tests/test_more.py:1899: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_more.py::PaddedTest::test_next_multiple - AssertionError: L...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.49s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+I reproduced it: `next_multiple=True` is consuming one item manually and then still taking a full `n` more from the shared iterator, so exact multiples get overpadded by `n - 1`. I’m applying the narrow fix and rerunning.
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py\n@@\n         def slice_generator():\n             for first in iterator:\n                 yield (first,)\n-                yield islice(iterator_with_repeat, n)\n+                yield islice(iterator_with_repeat, n - 1)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo/more_itertools/more.py
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m checking the original failure and then the full suite in-container so this lands as a behavior-safe patch.
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `bash`
+
+**Run targeted padded test after fix**
+
+$ docker exec bugbash-0cd10d3e bash -lc 'cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs'
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_more.py::PaddedTest::test_next_multiple PASSED
+
+============================== 1 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 17s</sub>
+
+### ✅ `bash`
+
+**Run full test suite in container**
+
+$ docker exec bugbash-0cd10d3e bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+collected 718 items
+
+test_synthetic_0.py .                                                    [  0%]
+tests/test_more.py ..................................................... [  7%]
+........................................................................ [ 17%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 67%]
+........................................................................ [ 77%]
+....................                                                     [ 80%]
+tests/test_recipes.py .................................................. [ 87%]
+........................................................................ [ 97%]
+..................                                                       [100%]
+
+============================= 718 passed in 38.33s =============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+The regression is resolved. I’m grabbing the final diff now so the handoff includes the exact patch.
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_gpt-5.4_nznrbz8u/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 8e0c9a9..9303179 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1798,7 +1798,7 @@ def padded(iterable, fillvalue=None, n=None, next_multiple=False, truncate=False
+         def slice_generator():
+             for first in iterator:
+                 yield (first,)
+-                yield islice(iterator_with_repeat, n)
++                yield islice(iterator_with_repeat, n - 1)
+ 
+         # While elements exist produce slices of size n
+         return chain.from_iterable(slice_generator())
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### 💬 Copilot
+
+Fixed the `padded(..., next_multiple=True)` regression in `more_itertools/more.py` by changing the shared-iterator slice from `n` to `n - 1`.
+
+**Root cause:** the implementation already yielded one element (`first`) before taking the remainder of the batch from the chained iterator, so taking `n` more items overconsumed and added `n - 1` extra fill values when the input length was already an exact multiple of `n`.
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+@@ -1798,7 +1798,7 @@ def padded(iterable, fillvalue=None, n=None, next_multiple=False, truncate=False
+         def slice_generator():
+             for first in iterator:
+                 yield (first,)
+-                yield islice(iterator_with_repeat, n)
++                yield islice(iterator_with_repeat, n - 1)
+```
+
+All tests pass, including the targeted `PaddedTest::test_next_multiple` and the full suite.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
