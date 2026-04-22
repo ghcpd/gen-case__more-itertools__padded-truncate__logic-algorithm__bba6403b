@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_claude-sonnet-4.6_vxfw2r7q/repo  (read & edit files here)
+- Docker container: bugbash-0c672c20  (test here, repo mounted at /repo)
+
+## Problem Statement
+Data normalization pipeline broken after upgrading more-itertools
+
+I recently upgraded more-itertools and my data processing pipeline started producing incorrect results. I normalize variable-length sequences into fixed-size batches for downstream processing, and since the upgrade, the batch sizes are wrong.
+
+Specifically, sequences that should fill evenly into my chosen batch size are now producing extra trailing fill values, which throws off all my downstream array operations. The total element count is higher than expected.
+
+I've been debugging this for a couple hours and I'm fairly sure it's a more-itertools issue because reverting to the previous version fixes everything. My code hasn't changed at all.
+
+I'm wondering if maybe something changed in how the library handles iterator chaining or lazy evaluation? I use several utilities from the library together in a pipeline and it feels like something about how elements get consumed from iterators shifted by a small amount.
+
+Environment: Python 3.11.5, Ubuntu 22.04, installed via pip.
+
+Any ideas? Happy to provide more details about my setup if it helps narrow things down.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-0c672c20 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_claude-sonnet-4.6_vxfw2r7q/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-0c672c20 bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_claude-sonnet-4.6_vxfw2r7q/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_claude-sonnet-4.6_vxfw2r7q/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-0c672c20 bash -c "cd /repo && python3 -m pytest tests/test_more.py::PaddedTest::test_next_multiple -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__padded-truncate__logic-algorithm__bba6403b_claude-sonnet-4.6_vxfw2r7q/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
